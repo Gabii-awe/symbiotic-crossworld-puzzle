@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Symbiotic Partners — Crossword</title>
+  <style>
+    :root {
+      --bg: #000;
+      --panel: #111;
+      --glow: #00ff66;
+      --accent: #4CAF50;
+      --wrong: #4b1b1b;
+    }
+    html,body { height:100%; margin:0; background:var(--bg); color:var(--glow); font-family: Arial, Helvetica, sans-serif; }
+    .wrap { max-width:900px; margin:28px auto; padding:16px; display:flex; gap:24px; align-items:flex-start; }
+    header { width:100%; text-align:center; margin-bottom:6px; }
+    h1 { margin:6px 0; color:var(--accent); text-shadow:0 0 8px rgba(76,175,80,0.2); }
+    .board { background:rgba(10,12,11,0.6); padding:12px; border-radius:10px; border:1px solid rgba(76,175,80,0.06); box-shadow:0 8px 40px rgba(0,0,0,0.6); }
+    table { border-collapse:collapse; margin:6px; }
+    td { width:36px; height:36px; border:1px solid rgba(76,175,80,0.18); background:var(--panel); }
+    td.black { background:transparent; border:none; }
+    input.cell {
+      width:100%; height:100%; border:0; background:transparent; color:var(--glow); font-size:18px; text-align:center; text-transform:uppercase;
+    }
+    input.cell:focus { outline:none; background:#222; }
+    input.cell.wrong { background: var(--wrong); color:#f8d7d7; }
+    .clues { width:340px; padding:12px; }
+    .clues h3 { margin:6px 0; color:var(--accent); }
+    .clues ul { color: #b8f6d9; padding-left:16px; }
+    #message { margin-top:12px; font-size:18px; color:var(--accent); min-height:26px; }
+    .hint { color:#9fcfb7; font-size:13px; margin-top:8px; }
+    button { margin-top:10px; margin-right:8px; background:var(--accent); color:#051010; border:none; padding:8px 10px; border-radius:6px; cursor:pointer; }
+    button.secondary { background:transparent; border:1px solid rgba(76,175,80,0.15); color:var(--glow); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="board">
+      <header>
+        <h1>🟢 Symbiotic Partners Crossword</h1>
+        <div class="hint">Type letters into the glowing boxes. Wrong letters highlight — finish all words to complete the puzzle.</div>
+      </header>
+
+      <table id="crossword"></table>
+      <div id="message"></div>
+    </div>
+
+    <aside class="clues">
+      <h3>Clues</h3>
+      <strong>Across</strong>
+      <ul>
+        <li><strong>1 Across</strong>: Restaking giant (10)</li>
+        <li><strong>6 Across</strong>: VC that led fundraising (8)</li>
+      </ul>
+      <strong>Down</strong>
+      <ul>
+        <li><strong>2 Down</strong>: Staking DAO (4)</li>
+        <li><strong>3 Down</strong>: Base layer blockchain (8)</li>
+        <li><strong>4 Down</strong>: Interoperability protocol (9)</li>
+        <li><strong>5 Down</strong>: Confidential computing (7)</li>
+      </ul>
+
+      <button id="revealBtn">Reveal Answers</button>
+      <button id="resetBtn" class="secondary">Reset</button>
+    </aside>
+  </div>
+
+<script>
+const ROWS = 12, COLS = 12;
+const grid = Array.from({length: ROWS}, () => Array.from({length: COLS}, () => ""));
+
+// place words
+const placeHorizontal = (r,c,word) => { for(let i=0;i<word.length;i++){ grid[r][c+i] = word[i]; } };
+const placeVertical   = (r,c,word) => { for(let i=0;i<word.length;i++){ grid[r+i][c] = word[i]; } };
+
+placeHorizontal(1,1,"EIGENLAYER");   // Across
+placeVertical(0,2,"LIDO");           // Down
+placeVertical(1,4,"ETHEREUM");       // Down
+placeVertical(1,7,"HYPERLANE");      // Down
+placeVertical(0,9,"KALYPSO");        // Down
+placeHorizontal(10,2,"PARADIGM");    // Across (VC)
+
+// build table
+const table = document.getElementById('crossword');
+const message = document.getElementById('message');
+let inputs = [];
+
+function buildGrid(){
+  table.innerHTML = ""; inputs = [];
+  for(let r=0;r<ROWS;r++){
+    const tr=document.createElement('tr');
+    for(let c=0;c<COLS;c++){
+      const td=document.createElement('td');
+      if(grid[r][c] !== ""){
+        const inp=document.createElement('input');
+        inp.maxLength=1;
+        inp.className="cell";
+        inp.dataset.answer=grid[r][c].toUpperCase();
+        inp.addEventListener("input", onInput);
+        td.appendChild(inp); inputs.push(inp);
+      } else { td.className="black"; }
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  }
+}
+function onInput(e){
+  const el=e.target;
+  el.value=el.value.toUpperCase().replace(/[^A-Z]/g,'');
+  checkCell(el); checkWin();
+}
+function checkCell(el){
+  if(el.value==="") {el.classList.remove("wrong"); return;}
+  if(el.value===el.dataset.answer){el.classList.remove("wrong");}
+  else {el.classList.add("wrong");}
+}
+function checkWin(){
+  let all=true;
+  for(const inp of inputs){
+    if(inp.value!==inp.dataset.answer){all=false; break;}
+  }
+  if(all){message.textContent="🎉 Symbiotic Alliance Complete!";}
+  else {message.textContent="";}
+}
+document.getElementById("revealBtn").onclick=()=>{inputs.forEach(i=>i.value=i.dataset.answer);checkWin();};
+document.getElementById("resetBtn").onclick=()=>{inputs.forEach(i=>{i.value="";i.classList.remove("wrong");});message.textContent="";};
+
+buildGrid();
+</script>
+</body>
+</html>
